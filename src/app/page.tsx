@@ -496,7 +496,11 @@ export default function Home() {
           <span className="pink">real no ficcíon</span>
         </div>
         <div className="chrome-right">
-          <span>permadeath ep · demos</span>
+          <a href="https://www.instagram.com/_stroka" target="_blank" rel="noreferrer">instagram</a>
+          <span className="sep">·</span>
+          <a href="https://open.spotify.com/intl-pt/artist/3YQGp0xoC2GtuMBXEQ0OnK" target="_blank" rel="noreferrer">spotify</a>
+          <span className="sep">·</span>
+          <a href={SOUNDCLOUD_URL} target="_blank" rel="noreferrer">soundcloud</a>
         </div>
       </header>
 
