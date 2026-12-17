@@ -417,25 +417,31 @@ export default function Home() {
 
     const isDesktop = window.innerWidth > 760;
     if (isDesktop) {
-      /* random positions that stay fully on-screen, avoiding the center
-         where the permadeath ep window will open */
-      const pick = (winW: number, winH: number) => {
-        const maxX = Math.max(20, window.innerWidth - winW - 20);
-        const maxY = Math.max(20, window.innerHeight - winH - 20);
-        const centerAvoidX = window.innerWidth / 2 - winW / 2;
-        const centerAvoidW = winW + 120;
-        let x = Math.random() * maxX;
-        /* if it lands near the center column, push it out to one side */
-        if (Math.abs(x - centerAvoidX) < centerAvoidW / 2) {
-          x = Math.random() < 0.5
-            ? Math.random() * Math.max(20, centerAvoidX - 40)
-            : Math.min(maxX, centerAvoidX + centerAvoidW / 2 + Math.random() * 120);
-        }
-        const y = 40 + Math.random() * maxY * 0.6;
+      /* place shows on one side of the viewport, videos on the opposite —
+         randomize which gets left vs right, plus some jitter so it doesn't
+         look like a fixed grid */
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const epHalfWidth = 310; /* permadeath ep window is 620 wide, centered */
+      const gap = 40;
+
+      /* left slot: from 20px to (center - epHalfWidth - gap)
+         right slot: from (center + epHalfWidth + gap) to (vw - winW - 20) */
+      const place = (winW: number, winH: number, side: "left" | "right") => {
+        const leftMax = Math.max(20, vw / 2 - epHalfWidth - gap - winW);
+        const rightMin = Math.min(vw - winW - 20, vw / 2 + epHalfWidth + gap);
+        const x =
+          side === "left"
+            ? 20 + Math.random() * Math.max(0, leftMax - 20)
+            : rightMin + Math.random() * Math.max(0, vw - winW - 20 - rightMin);
+        const yRange = Math.max(40, vh - winH - 100);
+        const y = 60 + Math.random() * yRange * 0.5;
         return { x: Math.round(x), y: Math.round(y) };
       };
-      setShowsPos(pick(480, 360));
-      setVideosPos(pick(560, 300));
+
+      const showsOnLeft = Math.random() < 0.5;
+      setShowsPos(place(480, 360, showsOnLeft ? "left" : "right"));
+      setVideosPos(place(560, 300, showsOnLeft ? "right" : "left"));
 
       const t2 = window.setTimeout(() => {
         setShowsOpen(true);
@@ -532,7 +538,7 @@ export default function Home() {
               <div className="single-label">// tracklist</div>
               <ol className="tracks">
                 <li><span className="n">01</span><span className="t">not supposed to be friends__demo</span></li>
-                <li><span className="n">02</span><span className="t">drawer__demo</span></li>
+                <li><span className="n">02</span><span className="t">permadeath__demo</span></li>
               </ol>
             </div>
 
