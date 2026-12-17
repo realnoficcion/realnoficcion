@@ -417,31 +417,44 @@ export default function Home() {
 
     const isDesktop = window.innerWidth > 760;
     if (isDesktop) {
-      /* place shows on one side of the viewport, videos on the opposite —
-         randomize which gets left vs right, plus some jitter so it doesn't
-         look like a fixed grid */
+      /* ep window is 620x~520 centered around y=120. place the other two
+         on opposite quadrants so they never overlap each other or the ep.
+         pick vertical slot (top or bottom) and horizontal side independently. */
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const epHalfWidth = 310; /* permadeath ep window is 620 wide, centered */
-      const gap = 40;
 
-      /* left slot: from 20px to (center - epHalfWidth - gap)
-         right slot: from (center + epHalfWidth + gap) to (vw - winW - 20) */
-      const place = (winW: number, winH: number, side: "left" | "right") => {
-        const leftMax = Math.max(20, vw / 2 - epHalfWidth - gap - winW);
-        const rightMin = Math.min(vw - winW - 20, vw / 2 + epHalfWidth + gap);
-        const x =
-          side === "left"
-            ? 20 + Math.random() * Math.max(0, leftMax - 20)
-            : rightMin + Math.random() * Math.max(0, vw - winW - 20 - rightMin);
-        const yRange = Math.max(40, vh - winH - 100);
-        const y = 60 + Math.random() * yRange * 0.5;
-        return { x: Math.round(x), y: Math.round(y) };
-      };
+      const SHOWS_W = 480;
+      const SHOWS_H = 360;
+      const VIDEOS_W = 560;
+      const VIDEOS_H = 300;
 
-      const showsOnLeft = Math.random() < 0.5;
-      setShowsPos(place(480, 360, showsOnLeft ? "left" : "right"));
-      setVideosPos(place(560, 300, showsOnLeft ? "right" : "left"));
+      const rand = (min: number, max: number) =>
+        Math.round(min + Math.random() * Math.max(0, max - min));
+
+      const topSlotY = (winH: number) => rand(30, Math.max(30, Math.min(80, vh - winH - 30)));
+      const bottomSlotY = (winH: number) => rand(Math.max(400, vh - winH - 60), Math.max(400, vh - winH - 20));
+
+      const leftSlotX = (winW: number) => rand(20, Math.max(20, Math.min(120, vw - winW - 20)));
+      const rightSlotX = (winW: number) => rand(Math.max(20, vw - winW - 120), Math.max(20, vw - winW - 20));
+
+      /* 4 corner slots. pick 2 that are diagonally opposite. */
+      const quadrants = [
+        { h: "left",  v: "top"    },
+        { h: "right", v: "bottom" },
+        { h: "right", v: "top"    },
+        { h: "left",  v: "bottom" },
+      ] as const;
+      /* randomly choose a diagonal pair: [0,1] or [2,3], and randomly swap */
+      const pair = Math.random() < 0.5 ? [quadrants[0], quadrants[1]] : [quadrants[2], quadrants[3]];
+      const [a, b] = Math.random() < 0.5 ? [pair[0], pair[1]] : [pair[1], pair[0]];
+
+      const place = (q: { h: "left" | "right"; v: "top" | "bottom" }, winW: number, winH: number) => ({
+        x: q.h === "left" ? leftSlotX(winW) : rightSlotX(winW),
+        y: q.v === "top"  ? topSlotY(winH)  : bottomSlotY(winH),
+      });
+
+      setShowsPos(place(a, SHOWS_W, SHOWS_H));
+      setVideosPos(place(b, VIDEOS_W, VIDEOS_H));
 
       const t2 = window.setTimeout(() => {
         setShowsOpen(true);
