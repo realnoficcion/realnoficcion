@@ -409,9 +409,44 @@ export default function Home() {
   const [currentVideo, setCurrentVideo] = useState<VideoItem | null>(null);
   const [photoIdx, setPhotoIdx] = useState(0);
   const [photoAspect, setPhotoAspect] = useState<number | null>(null);
+  const [showsPos, setShowsPos] = useState<{ x: number; y: number } | null>(null);
+  const [videosPos, setVideosPos] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const t = window.setTimeout(() => setSingleOpen(true), 1200);
+
+    const isDesktop = window.innerWidth > 760;
+    if (isDesktop) {
+      /* random positions that stay fully on-screen, avoiding the center
+         where the permadeath ep window will open */
+      const pick = (winW: number, winH: number) => {
+        const maxX = Math.max(20, window.innerWidth - winW - 20);
+        const maxY = Math.max(20, window.innerHeight - winH - 20);
+        const centerAvoidX = window.innerWidth / 2 - winW / 2;
+        const centerAvoidW = winW + 120;
+        let x = Math.random() * maxX;
+        /* if it lands near the center column, push it out to one side */
+        if (Math.abs(x - centerAvoidX) < centerAvoidW / 2) {
+          x = Math.random() < 0.5
+            ? Math.random() * Math.max(20, centerAvoidX - 40)
+            : Math.min(maxX, centerAvoidX + centerAvoidW / 2 + Math.random() * 120);
+        }
+        const y = 40 + Math.random() * maxY * 0.6;
+        return { x: Math.round(x), y: Math.round(y) };
+      };
+      setShowsPos(pick(480, 360));
+      setVideosPos(pick(560, 300));
+
+      const t2 = window.setTimeout(() => {
+        setShowsOpen(true);
+        setVideosOpen(true);
+      }, 1800);
+      return () => {
+        window.clearTimeout(t);
+        window.clearTimeout(t2);
+      };
+    }
+
     return () => window.clearTimeout(t);
   }, []);
 
@@ -514,8 +549,8 @@ export default function Home() {
         title="~/rnf/shows/agenda.log"
         open={showsOpen}
         onClose={() => setShowsOpen(false)}
-        initialX={160}
-        initialY={120}
+        initialX={showsPos?.x ?? 160}
+        initialY={showsPos?.y ?? 120}
         width={480}
       >
         <div className="shows-pop">
@@ -559,8 +594,8 @@ export default function Home() {
         title="~/rnf/videos/"
         open={videosOpen}
         onClose={() => setVideosOpen(false)}
-        initialX={200}
-        initialY={160}
+        initialX={videosPos?.x ?? 200}
+        initialY={videosPos?.y ?? 160}
         width={560}
       >
         <div className="videos-pop">
