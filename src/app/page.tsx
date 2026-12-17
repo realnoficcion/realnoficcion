@@ -411,14 +411,8 @@ export default function Home() {
   const [photoAspect, setPhotoAspect] = useState<number | null>(null);
 
   useEffect(() => {
-    const seen = window.sessionStorage.getItem("rnf_single_seen");
-    if (!seen) {
-      const t = window.setTimeout(() => {
-        setSingleOpen(true);
-        window.sessionStorage.setItem("rnf_single_seen", "1");
-      }, 1200);
-      return () => window.clearTimeout(t);
-    }
+    const t = window.setTimeout(() => setSingleOpen(true), 1200);
+    return () => window.clearTimeout(t);
   }, []);
 
   useEffect(() => {
