@@ -8,9 +8,9 @@ import { DraggableWindow } from "@/components/draggable-window";
 
 /* ---------- file icons ---------- */
 
-function CdIcon({ label, onClick }: { label: string; onClick?: () => void }) {
+function CdIcon({ label, onClick, active }: { label: string; onClick?: () => void; active?: boolean }) {
   return (
-    <button type="button" className="file" onClick={onClick}>
+    <button type="button" className={`file ${active ? "is-active" : ""}`} onClick={onClick}>
       <svg
         className="file-svg"
         width="96"
@@ -34,9 +34,9 @@ function CdIcon({ label, onClick }: { label: string; onClick?: () => void }) {
   );
 }
 
-function FolderIcon({ label, onClick }: { label: string; onClick?: () => void }) {
+function FolderIcon({ label, onClick, active }: { label: string; onClick?: () => void; active?: boolean }) {
   return (
-    <button type="button" className="file" onClick={onClick}>
+    <button type="button" className={`file ${active ? "is-active" : ""}`} onClick={onClick}>
       <svg
         className="file-svg"
         width="96"
@@ -74,9 +74,9 @@ function FolderIcon({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
-function AlbumIcon({ label, cover, onClick }: { label: string; cover: string; onClick: () => void }) {
+function AlbumIcon({ label, cover, onClick, active }: { label: string; cover: string; onClick: () => void; active?: boolean }) {
   return (
-    <button type="button" className="file album-file" onClick={onClick}>
+    <button type="button" className={`file album-file ${active ? "is-active" : ""}`} onClick={onClick}>
       <img src={cover} alt={label} className="album-cover" />
       <span className="file-label">{label}</span>
     </button>
@@ -105,9 +105,9 @@ function MailIcon({ label, href }: { label: string; href: string }) {
   );
 }
 
-function WavIcon({ label, onClick }: { label: string; onClick?: () => void }) {
+function WavIcon({ label, onClick, active }: { label: string; onClick?: () => void; active?: boolean }) {
   return (
-    <button type="button" className="file" onClick={onClick}>
+    <button type="button" className={`file ${active ? "is-active" : ""}`} onClick={onClick}>
       <svg
         className="file-svg"
         width="96"
@@ -144,9 +144,9 @@ function WavIcon({ label, onClick }: { label: string; onClick?: () => void }) {
   );
 }
 
-function PhotoIcon({ label, onClick }: { label: string; onClick?: () => void }) {
+function PhotoIcon({ label, onClick, active }: { label: string; onClick?: () => void; active?: boolean }) {
   return (
-    <button type="button" className="file" onClick={onClick}>
+    <button type="button" className={`file ${active ? "is-active" : ""}`} onClick={onClick}>
       <svg
         className="file-svg"
         width="96"
@@ -165,9 +165,9 @@ function PhotoIcon({ label, onClick }: { label: string; onClick?: () => void }) 
   );
 }
 
-function VideoIcon({ label, onClick }: { label: string; onClick?: () => void }) {
+function VideoIcon({ label, onClick, active }: { label: string; onClick?: () => void; active?: boolean }) {
   return (
-    <button type="button" className="file" onClick={onClick}>
+    <button type="button" className={`file ${active ? "is-active" : ""}`} onClick={onClick}>
       <svg
         className="file-svg"
         width="96"
@@ -512,6 +512,8 @@ export default function Home() {
   const [activeWin, setActiveWin] = useState<string | null>(null);
   const focus = (id: string) => () => setActiveWin(id);
 
+  const clearIf = (id: string) => setActiveWin((cur) => (cur === id ? null : cur));
+
   const openSingle   = () => { setSingleOpen(true);  setActiveWin("single");   };
   const openShows    = () => { setShowsOpen(true);   setActiveWin("shows");    };
   const openVideos   = () => { setVideosOpen(true);  setActiveWin("videos");   };
@@ -522,8 +524,16 @@ export default function Home() {
     setPhotosOpen(true);
     setActiveWin("photos");
   };
-  const openVideo    = (v: VideoItem)      => { setCurrentVideo(v); setActiveWin("video-player"); };
-  const openAlbum    = (a: AlbumRelease)   => { setCurrentAlbum(a); setActiveWin("album-player"); };
+  const openVideo    = (v: VideoItem)      => { setCurrentVideo(v); setActiveWin("videos"); };
+  const openAlbum    = (a: AlbumRelease)   => { setCurrentAlbum(a); };
+
+  const closeSingle = () => { setSingleOpen(false); clearIf("single"); };
+  const closeShows  = () => { setShowsOpen(false);  clearIf("shows");  };
+  const closeVideos = () => { setVideosOpen(false); clearIf("videos"); };
+  const closeAbout  = () => { setAboutOpen(false);  clearIf("about");  };
+  const closePhotos = () => { setPhotosOpen(false); clearIf("photos"); };
+  const closeVideoPlayer = () => { setCurrentVideo(null); };
+  const closeAlbumPlayer = () => { setCurrentAlbum(null); };
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -632,12 +642,10 @@ export default function Home() {
       <DraggableWindow
         title="~/rnf/eps/permadeath.ep"
         open={singleOpen}
-        onClose={() => setSingleOpen(false)}
+        onClose={closeSingle}
         initialX={Math.max(40, centerX - 310)}
         initialY={120}
         width={620}
-        active={activeWin === "single"}
-        onFocus={focus("single")}
       >
         <div className="single-pop">
           <img src="/assets/perma.png" alt="permadeath cover" className="single-cover" />
@@ -672,12 +680,10 @@ export default function Home() {
       <DraggableWindow
         title="~/rnf/shows/agenda.log"
         open={showsOpen}
-        onClose={() => setShowsOpen(false)}
+        onClose={closeShows}
         initialX={showsPos?.x ?? 160}
         initialY={showsPos?.y ?? 120}
         width={480}
-        active={activeWin === "shows"}
-        onFocus={focus("shows")}
       >
         <div className="shows-pop">
           <div className="shows-block">
@@ -719,12 +725,10 @@ export default function Home() {
       <DraggableWindow
         title="~/rnf/videos/"
         open={videosOpen}
-        onClose={() => setVideosOpen(false)}
+        onClose={closeVideos}
         initialX={videosPos?.x ?? 200}
         initialY={videosPos?.y ?? 160}
         width={560}
-        active={activeWin === "videos"}
-        onFocus={focus("videos")}
       >
         <div className="videos-pop">
           <div className="single-label">// {VIDEOS.length} files</div>
@@ -755,12 +759,10 @@ export default function Home() {
           <DraggableWindow
             title={`~/rnf/videos/${currentVideo.id}.mp4`}
             open={true}
-            onClose={() => setCurrentVideo(null)}
+            onClose={closeVideoPlayer}
             initialX={Math.max(20, centerX - winWidth / 2)}
             initialY={Math.max(20, centerY - (portrait ? 320 : 210))}
             width={winWidth}
-            active={activeWin === "video-player"}
-            onFocus={focus("video-player")}
           >
             <div className="video-pop-bare">
               <div className={wrapClass}>
@@ -782,12 +784,10 @@ export default function Home() {
         <DraggableWindow
           title={`~/rnf/albums/${currentAlbum.id}.bc`}
           open={true}
-          onClose={() => setCurrentAlbum(null)}
+          onClose={closeAlbumPlayer}
           initialX={Math.max(20, centerX - 230)}
           initialY={Math.max(20, centerY - 260)}
           width={460}
-          active={activeWin === "album-player"}
-          onFocus={focus("album-player")}
         >
           <div className="album-pop">
             <iframe
@@ -813,12 +813,10 @@ export default function Home() {
       <DraggableWindow
         title="~/rnf/about.txt"
         open={aboutOpen}
-        onClose={() => setAboutOpen(false)}
+        onClose={closeAbout}
         initialX={240}
         initialY={200}
         width={440}
-        active={activeWin === "about"}
-        onFocus={focus("about")}
       >
         <div className="about-pop">
           <div>
@@ -860,12 +858,10 @@ export default function Home() {
       <DraggableWindow
         title={`~/rnf/photos/${String(photoIdx + 1).padStart(2, "0")}.jpg`}
         open={photosOpen}
-        onClose={() => setPhotosOpen(false)}
+        onClose={closePhotos}
         initialX={Math.max(20, centerX - photoWinWidth / 2)}
         initialY={80}
         width={photoWinWidth}
-        active={activeWin === "photos"}
-        onFocus={focus("photos")}
       >
         <div className="photo-viewer">
           <div className="photo-wrap">
@@ -938,6 +934,7 @@ export default function Home() {
               label={a.title}
               cover={a.cover}
               onClick={() => openAlbum(a)}
+              active={currentAlbum?.id === a.id}
             />
           ))}
           <div className="file-spacer" aria-hidden="true" />
@@ -950,10 +947,10 @@ export default function Home() {
         </div>
 
         <div className="files files-right">
-          <WavIcon label="permadeath.ep" onClick={openSingle} />
-          <FolderIcon label={t.sections.shows} onClick={openShows} />
-          <VideoIcon label={t.sections.videos} onClick={openVideos} />
-          <PhotoIcon label={t.sections.photos} onClick={openPhotos} />
+          <WavIcon   label="permadeath.ep"       onClick={openSingle} active={activeWin === "single"} />
+          <FolderIcon label={t.sections.shows}   onClick={openShows}  active={activeWin === "shows"} />
+          <VideoIcon label={t.sections.videos}   onClick={openVideos} active={activeWin === "videos"} />
+          <PhotoIcon label={t.sections.photos}   onClick={openPhotos} active={activeWin === "photos"} />
         </div>
       </section>
 

@@ -9,8 +9,6 @@ interface DraggableWindowProps {
   initialX?: number;
   initialY?: number;
   width?: number;
-  active?: boolean;
-  onFocus?: () => void;
   children: React.ReactNode;
 }
 
@@ -21,8 +19,6 @@ export function DraggableWindow({
   initialX = 120,
   initialY = 120,
   width = 320,
-  active = false,
-  onFocus,
   children,
 }: DraggableWindowProps) {
   const [pos, setPos] = useState({ x: initialX, y: initialY });
@@ -62,23 +58,22 @@ export function DraggableWindow({
   };
 
   useEffect(() => {
-    if (!open || !active) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, active, onClose]);
+  }, [open, onClose]);
 
   if (!open) return null;
 
   return (
     <div
-      className={`win ${active ? "is-active" : ""}`}
+      className="win"
       style={{ left: pos.x, top: pos.y, width }}
       role="dialog"
       aria-label={title}
-      onPointerDownCapture={onFocus}
     >
       <div
         className="win-bar"

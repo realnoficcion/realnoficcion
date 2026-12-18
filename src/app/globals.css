@@ -296,6 +296,19 @@ a { color: inherit; text-decoration: none; }
   text-transform: lowercase;
   color: var(--fg);
   font-weight: 400;
+  padding: 1px 6px;
+  border-radius: 1px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+/* active = window this icon opened is currently on screen */
+.file.is-active .file-label {
+  background: var(--pink);
+  color: var(--fg);
+}
+.file.is-active .album-cover {
+  outline: 2px solid var(--pink-deep);
+  outline-offset: 2px;
 }
 
 .album-file { }
@@ -320,11 +333,6 @@ a { color: inherit; text-decoration: none; }
   user-select: none;
   overflow: hidden;
   box-shadow: 8px 8px 0 rgba(10, 10, 10, 0.04);
-  transition: box-shadow 0.15s ease;
-}
-.win.is-active {
-  z-index: 9500;
-  box-shadow: 10px 10px 0 rgba(10, 10, 10, 0.1);
 }
 .win-bar {
   display: grid;
@@ -335,13 +343,8 @@ a { color: inherit; text-decoration: none; }
   border-bottom: 1px solid var(--fg);
   cursor: grab;
   touch-action: none;
-  background: var(--bg);
-  transition: background 0.12s ease;
 }
 .win-bar:active { cursor: grabbing; }
-.win.is-active .win-bar {
-  background: var(--fg);
-}
 .win-title {
   font-size: 10.5px;
   color: var(--fg);
@@ -349,9 +352,7 @@ a { color: inherit; text-decoration: none; }
   text-transform: lowercase;
   pointer-events: none;
   font-weight: 400;
-  transition: color 0.12s ease;
 }
-.win.is-active .win-title { color: var(--bg); }
 .win-close {
   background: transparent;
   border: none;
@@ -360,11 +361,8 @@ a { color: inherit; text-decoration: none; }
   line-height: 1;
   padding: 0 2px;
   font-family: inherit;
-  transition: color 0.12s ease;
 }
-.win.is-active .win-close { color: var(--bg); }
 .win-close:hover { color: var(--pink-deep); }
-.win.is-active .win-close:hover { color: var(--pink); }
 .win-body {
   padding: 20px;
   background: var(--bg);
