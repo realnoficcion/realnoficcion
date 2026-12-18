@@ -670,7 +670,7 @@ export default function Home() {
 
       {/* ======= shows ======= */}
       <DraggableWindow
-        title="~/rnf/shows/agenda.log"
+        title="~/rnf/tour/dates.log"
         open={showsOpen}
         onClose={closeShows}
         initialX={showsPos?.x ?? 160}
