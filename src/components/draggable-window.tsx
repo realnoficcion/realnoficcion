@@ -22,12 +22,23 @@ export function DraggableWindow({
   children,
 }: DraggableWindowProps) {
   const [pos, setPos] = useState({ x: initialX, y: initialY });
+  const userDragged = useRef(false);
   const dragRef = useRef<{
     startX: number;
     startY: number;
     originX: number;
     originY: number;
   } | null>(null);
+
+  /* keep position in sync with initialX/initialY until the user drags.
+     this matters because `if (!open) return null` does NOT unmount this
+     component — useState only captures the initial props on first mount,
+     so without this sync, late prop updates (e.g. computed positions
+     delivered via a useEffect in the parent) are ignored. */
+  useEffect(() => {
+    if (userDragged.current) return;
+    setPos({ x: initialX, y: initialY });
+  }, [initialX, initialY]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -41,6 +52,7 @@ export function DraggableWindow({
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d) return;
+    userDragged.current = true;
     setPos({
       x: d.originX + (e.clientX - d.startX),
       y: d.originY + (e.clientY - d.startY),
