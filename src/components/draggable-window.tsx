@@ -48,9 +48,20 @@ export function DraggableWindow({
     const d = dragRef.current;
     if (!d) return;
     userDragged.current = true;
+    const rawX = d.originX + (e.clientX - d.startX);
+    const rawY = d.originY + (e.clientY - d.startY);
+    /* keep the title bar reachable: at least a strip of it must stay on
+       screen so the user can grab it back and still click the × */
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const MIN_VISIBLE = 80;     /* px of title bar that must stay inside */
+    const minX = MIN_VISIBLE - width;
+    const maxX = vw - MIN_VISIBLE;
+    const minY = 0;             /* never above the viewport */
+    const maxY = vh - 36;       /* title bar always visible at the bottom */
     setPos({
-      x: d.originX + (e.clientX - d.startX),
-      y: d.originY + (e.clientY - d.startY),
+      x: Math.min(maxX, Math.max(minX, rawX)),
+      y: Math.min(maxY, Math.max(minY, rawY)),
     });
   };
   const onPointerUp = () => {
