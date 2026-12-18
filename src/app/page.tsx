@@ -509,37 +509,28 @@ export default function Home() {
   const [showsPos, setShowsPos] = useState<{ x: number; y: number } | null>(null);
   const [videosPos, setVideosPos] = useState<{ x: number; y: number } | null>(null);
   const [currentAlbum, setCurrentAlbum] = useState<AlbumRelease | null>(null);
-  const [activeWin, setActiveWin] = useState<string | null>(null);
-  const focus = (id: string) => () => setActiveWin(id);
-
-  const clearIf = (id: string) => setActiveWin((cur) => (cur === id ? null : cur));
-
-  const openSingle   = () => { setSingleOpen(true);  setActiveWin("single");   };
-  const openShows    = () => { setShowsOpen(true);   setActiveWin("shows");    };
-  const openVideos   = () => { setVideosOpen(true);  setActiveWin("videos");   };
-  const openAbout    = () => { setAboutOpen(true);   setActiveWin("about");    };
+  const openSingle   = () => setSingleOpen(true);
+  const openShows    = () => setShowsOpen(true);
+  const openVideos   = () => setVideosOpen(true);
+  const openAbout    = () => setAboutOpen(true);
   const openPhotos   = () => {
     setPhotoAspect(null);
     setPhotoIdx(0);
     setPhotosOpen(true);
-    setActiveWin("photos");
   };
-  const openVideo    = (v: VideoItem)      => { setCurrentVideo(v); setActiveWin("videos"); };
-  const openAlbum    = (a: AlbumRelease)   => { setCurrentAlbum(a); };
+  const openVideo    = (v: VideoItem)    => setCurrentVideo(v);
+  const openAlbum    = (a: AlbumRelease) => setCurrentAlbum(a);
 
-  const closeSingle = () => { setSingleOpen(false); clearIf("single"); };
-  const closeShows  = () => { setShowsOpen(false);  clearIf("shows");  };
-  const closeVideos = () => { setVideosOpen(false); clearIf("videos"); };
-  const closeAbout  = () => { setAboutOpen(false);  clearIf("about");  };
-  const closePhotos = () => { setPhotosOpen(false); clearIf("photos"); };
-  const closeVideoPlayer = () => { setCurrentVideo(null); };
-  const closeAlbumPlayer = () => { setCurrentAlbum(null); };
+  const closeSingle      = () => setSingleOpen(false);
+  const closeShows       = () => setShowsOpen(false);
+  const closeVideos      = () => setVideosOpen(false);
+  const closeAbout       = () => setAboutOpen(false);
+  const closePhotos      = () => setPhotosOpen(false);
+  const closeVideoPlayer = () => setCurrentVideo(null);
+  const closeAlbumPlayer = () => setCurrentAlbum(null);
 
   useEffect(() => {
-    const t = window.setTimeout(() => {
-      setSingleOpen(true);
-      setActiveWin("single");
-    }, 1200);
+    const t = window.setTimeout(() => setSingleOpen(true), 1200);
 
     const isDesktop = window.innerWidth > 760;
     if (isDesktop) {
@@ -571,8 +562,6 @@ export default function Home() {
       const t2 = window.setTimeout(() => {
         setShowsOpen(true);
         setVideosOpen(true);
-        /* ep keeps focus after the ambient windows mount */
-        setActiveWin("single");
         requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
       }, 1800);
       return () => {
@@ -947,10 +936,10 @@ export default function Home() {
         </div>
 
         <div className="files files-right">
-          <WavIcon   label="permadeath.ep"       onClick={openSingle} active={activeWin === "single"} />
-          <FolderIcon label={t.sections.shows}   onClick={openShows}  active={activeWin === "shows"} />
-          <VideoIcon label={t.sections.videos}   onClick={openVideos} active={activeWin === "videos"} />
-          <PhotoIcon label={t.sections.photos}   onClick={openPhotos} active={activeWin === "photos"} />
+          <WavIcon   label="permadeath.ep"       onClick={openSingle} active={singleOpen} />
+          <FolderIcon label={t.sections.shows}   onClick={openShows}  active={showsOpen} />
+          <VideoIcon label={t.sections.videos}   onClick={openVideos} active={videosOpen || currentVideo !== null} />
+          <PhotoIcon label={t.sections.photos}   onClick={openPhotos} active={photosOpen} />
         </div>
       </section>
 
