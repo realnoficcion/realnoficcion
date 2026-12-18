@@ -528,9 +528,12 @@ export default function Home() {
       /* keep both windows inside the first viewport so the browser doesn't
          auto-scroll past the hero when they appear */
       const safeBottom = Math.max(240, vh - VIDEOS_H - 80);
+      /* shows sits at top-left but around the middle height of the ep window,
+         with a small jitter so it doesn't look pixel-perfect */
+      const jitter = (range: number) => Math.round((Math.random() - 0.5) * range);
       setShowsPos({
-        x: 40,
-        y: 110,
+        x: 40 + jitter(30),
+        y: 290 + jitter(50),
       });
       setVideosPos({
         x: Math.max(40, vw - VIDEOS_W - 40),
