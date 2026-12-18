@@ -525,18 +525,24 @@ export default function Home() {
       const VIDEOS_W = 560;
       const VIDEOS_H = 300;
 
+      /* keep both windows inside the first viewport so the browser doesn't
+         auto-scroll past the hero when they appear */
+      const safeBottom = Math.max(240, vh - VIDEOS_H - 80);
       setShowsPos({
         x: 40,
         y: 110,
       });
       setVideosPos({
         x: Math.max(40, vw - VIDEOS_W - 40),
-        y: Math.max(200, vh - VIDEOS_H - 40),
+        y: safeBottom,
       });
 
       const t2 = window.setTimeout(() => {
         setShowsOpen(true);
         setVideosOpen(true);
+        /* belt-and-suspenders: nail scroll to the top after the windows
+           mount, in case any auto-scroll logic kicked in */
+        requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
       }, 1800);
       return () => {
         window.clearTimeout(t);
