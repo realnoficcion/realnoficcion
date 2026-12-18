@@ -46,7 +46,7 @@ export const dict: Dict = {
   },
   sections: {
     single: "ep",
-    shows: "shows",
+    shows: "tour",
     videos: "videos",
     about: "about",
     mail: "e-mail",
