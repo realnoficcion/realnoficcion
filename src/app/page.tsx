@@ -323,10 +323,10 @@ interface VideoItem {
 }
 
 const VIDEOS: VideoItem[] = [
-  { id: "crashes", name: "crashes", type: "clip", year: "2024", orientation: "landscape", youtubeId: "Up40D6tpBsE" },
-  { id: "goptun",  name: "goptun",  type: "clip", year: "2025", orientation: "portrait",  src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790831033/GOPTUN_web_tzdbkp.mp4" },
+  { id: "crashes", name: "crashes", type: "clip", year: "2025", orientation: "landscape", youtubeId: "Up40D6tpBsE" },
+  { id: "goptun",  name: "goptun",  type: "clip", year: "2026", orientation: "portrait",  src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790831033/GOPTUN_web_tzdbkp.mp4" },
   { id: "pingo",   name: "pingo",   type: "clip", year: "2025", orientation: "portrait",  src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790829771/Pingo_reels_d3prfe.mov" },
-  { id: "liar",    name: "liar",    type: "clip", year: "2024", orientation: "landscape", src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790829764/LIAR_VID_jppebq.mov" },
+  { id: "liar",    name: "liar",    type: "clip", year: "2025", orientation: "landscape", src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790829764/LIAR_VID_jppebq.mov" },
 ];
 
 interface Show {
