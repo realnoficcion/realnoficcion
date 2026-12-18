@@ -74,6 +74,15 @@ function FolderIcon({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
+function AlbumIcon({ label, cover, href }: { label: string; cover: string; href: string }) {
+  return (
+    <a className="file album-file" href={href} target="_blank" rel="noreferrer">
+      <img src={cover} alt={label} className="album-cover" />
+      <span className="file-label">{label}</span>
+    </a>
+  );
+}
+
 function MailIcon({ label, href }: { label: string; href: string }) {
   return (
     <a className="file" href={href}>
@@ -345,6 +354,69 @@ function formatDate(iso: string): string {
 }
 
 const SOUNDCLOUD_URL = "https://on.soundcloud.com/sFVF2jcvvF8yTZq9YA";
+const SOUNDCLOUD_PASSWORD = "permadeath";
+
+/* ---------- soundcloud password gate ---------- */
+
+function SoundcloudGate() {
+  const [mode, setMode] = useState<"idle" | "prompt" | "error">("idle");
+  const [value, setValue] = useState("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (mode === "prompt" && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [mode]);
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (value.trim().toLowerCase() === SOUNDCLOUD_PASSWORD) {
+      window.open(SOUNDCLOUD_URL, "_blank", "noopener,noreferrer");
+      setMode("idle");
+      setValue("");
+    } else {
+      setMode("error");
+      setTimeout(() => setMode("prompt"), 700);
+    }
+  };
+
+  if (mode === "idle") {
+    return (
+      <button
+        type="button"
+        className="single-listen"
+        onClick={() => setMode("prompt")}
+      >
+        <span className="arrow">▸</span> listen on soundcloud
+      </button>
+    );
+  }
+
+  return (
+    <form className={`single-gate ${mode === "error" ? "is-error" : ""}`} onSubmit={submit}>
+      <input
+        ref={inputRef}
+        type="password"
+        className="single-gate-input"
+        placeholder={mode === "error" ? "wrong password · try again" : "enter password"}
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value);
+          if (mode === "error") setMode("prompt");
+        }}
+        onBlur={() => {
+          if (!value) setMode("idle");
+        }}
+        autoComplete="off"
+      />
+      <button type="submit" className="single-gate-submit" aria-label="submit">
+        →
+      </button>
+    </form>
+  );
+}
+
 
 /* photos — polaroide 1 opens the gallery, polaroide 2 closes it */
 const PHOTOS: string[] = [
@@ -535,14 +607,8 @@ export default function Home() {
               </ol>
             </div>
 
-            <a
-              className="single-listen"
-              href={SOUNDCLOUD_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span className="arrow">▸</span> {t.single.listen}
-            </a>
+            <SoundcloudGate />
+            <div className="single-note">unreleased · private link · password required</div>
           </div>
         </div>
       </DraggableWindow>
@@ -770,8 +836,16 @@ export default function Home() {
       {/* ======= desktop with files ======= */}
       <section className="desk-section">
         <div className="files files-left">
-          <div className="file-spacer" aria-hidden="true" />
-          <div className="file-spacer" aria-hidden="true" />
+          <AlbumIcon
+            label="crashes"
+            cover="/assets/crashes.jpg"
+            href="https://open.spotify.com/album/0MHLOTv4Q9nSeISVXYwZ3f"
+          />
+          <AlbumIcon
+            label="never you"
+            cover="/assets/never-you.jpg"
+            href="https://open.spotify.com/album/0TmwltIZwMYugJCCPjzhfY"
+          />
           <div className="file-spacer" aria-hidden="true" />
           <MailIcon label={t.sections.mail} href="mailto:contato@realnoficcion.com" />
         </div>
