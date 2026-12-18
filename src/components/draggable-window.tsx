@@ -9,6 +9,8 @@ interface DraggableWindowProps {
   initialX?: number;
   initialY?: number;
   width?: number;
+  active?: boolean;
+  onFocus?: () => void;
   children: React.ReactNode;
 }
 
@@ -19,6 +21,8 @@ export function DraggableWindow({
   initialX = 120,
   initialY = 120,
   width = 320,
+  active = false,
+  onFocus,
   children,
 }: DraggableWindowProps) {
   const [pos, setPos] = useState({ x: initialX, y: initialY });
@@ -30,11 +34,6 @@ export function DraggableWindow({
     originY: number;
   } | null>(null);
 
-  /* keep position in sync with initialX/initialY until the user drags.
-     this matters because `if (!open) return null` does NOT unmount this
-     component — useState only captures the initial props on first mount,
-     so without this sync, late prop updates (e.g. computed positions
-     delivered via a useEffect in the parent) are ignored. */
   useEffect(() => {
     if (userDragged.current) return;
     setPos({ x: initialX, y: initialY });
@@ -63,22 +62,23 @@ export function DraggableWindow({
   };
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, active, onClose]);
 
   if (!open) return null;
 
   return (
     <div
-      className="win"
+      className={`win ${active ? "is-active" : ""}`}
       style={{ left: pos.x, top: pos.y, width }}
       role="dialog"
       aria-label={title}
+      onPointerDownCapture={onFocus}
     >
       <div
         className="win-bar"

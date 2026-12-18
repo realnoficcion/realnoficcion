@@ -509,9 +509,27 @@ export default function Home() {
   const [showsPos, setShowsPos] = useState<{ x: number; y: number } | null>(null);
   const [videosPos, setVideosPos] = useState<{ x: number; y: number } | null>(null);
   const [currentAlbum, setCurrentAlbum] = useState<AlbumRelease | null>(null);
+  const [activeWin, setActiveWin] = useState<string | null>(null);
+  const focus = (id: string) => () => setActiveWin(id);
+
+  const openSingle   = () => { setSingleOpen(true);  setActiveWin("single");   };
+  const openShows    = () => { setShowsOpen(true);   setActiveWin("shows");    };
+  const openVideos   = () => { setVideosOpen(true);  setActiveWin("videos");   };
+  const openAbout    = () => { setAboutOpen(true);   setActiveWin("about");    };
+  const openPhotos   = () => {
+    setPhotoAspect(null);
+    setPhotoIdx(0);
+    setPhotosOpen(true);
+    setActiveWin("photos");
+  };
+  const openVideo    = (v: VideoItem)      => { setCurrentVideo(v); setActiveWin("video-player"); };
+  const openAlbum    = (a: AlbumRelease)   => { setCurrentAlbum(a); setActiveWin("album-player"); };
 
   useEffect(() => {
-    const t = window.setTimeout(() => setSingleOpen(true), 1200);
+    const t = window.setTimeout(() => {
+      setSingleOpen(true);
+      setActiveWin("single");
+    }, 1200);
 
     const isDesktop = window.innerWidth > 760;
     if (isDesktop) {
@@ -543,8 +561,8 @@ export default function Home() {
       const t2 = window.setTimeout(() => {
         setShowsOpen(true);
         setVideosOpen(true);
-        /* belt-and-suspenders: nail scroll to the top after the windows
-           mount, in case any auto-scroll logic kicked in */
+        /* ep keeps focus after the ambient windows mount */
+        setActiveWin("single");
         requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
       }, 1800);
       return () => {
@@ -618,6 +636,8 @@ export default function Home() {
         initialX={Math.max(40, centerX - 310)}
         initialY={120}
         width={620}
+        active={activeWin === "single"}
+        onFocus={focus("single")}
       >
         <div className="single-pop">
           <img src="/assets/perma.png" alt="permadeath cover" className="single-cover" />
@@ -656,6 +676,8 @@ export default function Home() {
         initialX={showsPos?.x ?? 160}
         initialY={showsPos?.y ?? 120}
         width={480}
+        active={activeWin === "shows"}
+        onFocus={focus("shows")}
       >
         <div className="shows-pop">
           <div className="shows-block">
@@ -701,6 +723,8 @@ export default function Home() {
         initialX={videosPos?.x ?? 200}
         initialY={videosPos?.y ?? 160}
         width={560}
+        active={activeWin === "videos"}
+        onFocus={focus("videos")}
       >
         <div className="videos-pop">
           <div className="single-label">// {VIDEOS.length} files</div>
@@ -710,7 +734,7 @@ export default function Home() {
                 type="button"
                 key={v.id}
                 className="file-tile"
-                onClick={() => setCurrentVideo(v)}
+                onClick={() => openVideo(v)}
               >
                 <span className="file-tile-name">{v.name}</span>
                 <span className="file-tile-meta">
@@ -735,6 +759,8 @@ export default function Home() {
             initialX={Math.max(20, centerX - winWidth / 2)}
             initialY={Math.max(20, centerY - (portrait ? 320 : 210))}
             width={winWidth}
+            active={activeWin === "video-player"}
+            onFocus={focus("video-player")}
           >
             <div className="video-pop-bare">
               <div className={wrapClass}>
@@ -760,6 +786,8 @@ export default function Home() {
           initialX={Math.max(20, centerX - 230)}
           initialY={Math.max(20, centerY - 260)}
           width={460}
+          active={activeWin === "album-player"}
+          onFocus={focus("album-player")}
         >
           <div className="album-pop">
             <iframe
@@ -789,6 +817,8 @@ export default function Home() {
         initialX={240}
         initialY={200}
         width={440}
+        active={activeWin === "about"}
+        onFocus={focus("about")}
       >
         <div className="about-pop">
           <div>
@@ -834,6 +864,8 @@ export default function Home() {
         initialX={Math.max(20, centerX - photoWinWidth / 2)}
         initialY={80}
         width={photoWinWidth}
+        active={activeWin === "photos"}
+        onFocus={focus("photos")}
       >
         <div className="photo-viewer">
           <div className="photo-wrap">
@@ -905,7 +937,7 @@ export default function Home() {
               key={a.id}
               label={a.title}
               cover={a.cover}
-              onClick={() => setCurrentAlbum(a)}
+              onClick={() => openAlbum(a)}
             />
           ))}
           <div className="file-spacer" aria-hidden="true" />
@@ -918,17 +950,10 @@ export default function Home() {
         </div>
 
         <div className="files files-right">
-          <WavIcon label="permadeath.ep" onClick={() => setSingleOpen(true)} />
-          <FolderIcon label={t.sections.shows} onClick={() => setShowsOpen(true)} />
-          <VideoIcon label={t.sections.videos} onClick={() => setVideosOpen(true)} />
-          <PhotoIcon
-            label={t.sections.photos}
-            onClick={() => {
-              setPhotoAspect(null);
-              setPhotoIdx(0);
-              setPhotosOpen(true);
-            }}
-          />
+          <WavIcon label="permadeath.ep" onClick={openSingle} />
+          <FolderIcon label={t.sections.shows} onClick={openShows} />
+          <VideoIcon label={t.sections.videos} onClick={openVideos} />
+          <PhotoIcon label={t.sections.photos} onClick={openPhotos} />
         </div>
       </section>
 
