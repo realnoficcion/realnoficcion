@@ -74,12 +74,12 @@ function FolderIcon({ label, onClick }: { label: string; onClick?: () => void })
   );
 }
 
-function AlbumIcon({ label, cover, href }: { label: string; cover: string; href: string }) {
+function AlbumIcon({ label, cover, onClick }: { label: string; cover: string; onClick: () => void }) {
   return (
-    <a className="file album-file" href={href} target="_blank" rel="noreferrer">
+    <button type="button" className="file album-file" onClick={onClick}>
       <img src={cover} alt={label} className="album-cover" />
       <span className="file-label">{label}</span>
-    </a>
+    </button>
   );
 }
 
@@ -356,6 +356,31 @@ function formatDate(iso: string): string {
 const SOUNDCLOUD_URL = "https://on.soundcloud.com/sFVF2jcvvF8yTZq9YA";
 const SOUNDCLOUD_PASSWORD = "permadeath";
 
+interface AlbumRelease {
+  id: string;
+  title: string;
+  cover: string;
+  bandcampAlbumId: string;
+  bandcampUrl: string;
+}
+
+const ALBUMS: AlbumRelease[] = [
+  {
+    id: "crashes",
+    title: "crashes",
+    cover: "/assets/crashes.jpg",
+    bandcampAlbumId: "1784948708",
+    bandcampUrl: "https://realnoficcion.bandcamp.com/album/crashes",
+  },
+  {
+    id: "trauma-club",
+    title: "trauma club",
+    cover: "/assets/trauma-club.jpg",
+    bandcampAlbumId: "2298610610",
+    bandcampUrl: "https://realnoficcion.bandcamp.com/album/trauma-club",
+  },
+];
+
 /* ---------- soundcloud password gate ---------- */
 
 function SoundcloudGate() {
@@ -483,6 +508,7 @@ export default function Home() {
   const [photoAspect, setPhotoAspect] = useState<number | null>(null);
   const [showsPos, setShowsPos] = useState<{ x: number; y: number } | null>(null);
   const [videosPos, setVideosPos] = useState<{ x: number; y: number } | null>(null);
+  const [currentAlbum, setCurrentAlbum] = useState<AlbumRelease | null>(null);
 
   useEffect(() => {
     const t = window.setTimeout(() => setSingleOpen(true), 1200);
@@ -717,6 +743,35 @@ export default function Home() {
         );
       })()}
 
+      {currentAlbum && (
+        <DraggableWindow
+          title={`~/rnf/albums/${currentAlbum.id}.bc`}
+          open={true}
+          onClose={() => setCurrentAlbum(null)}
+          initialX={Math.max(20, centerX - 230)}
+          initialY={Math.max(20, centerY - 260)}
+          width={460}
+        >
+          <div className="album-pop">
+            <iframe
+              key={currentAlbum.id}
+              className="bandcamp-frame"
+              src={`https://bandcamp.com/EmbeddedPlayer/album=${currentAlbum.bandcampAlbumId}/size=large/bgcol=ffffff/linkcol=0a0a0a/artwork=small/transparent=true/`}
+              title={currentAlbum.title}
+              seamless
+            />
+            <a
+              className="album-external"
+              href={currentAlbum.bandcampUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              → open in bandcamp
+            </a>
+          </div>
+        </DraggableWindow>
+      )}
+
       {/* ======= about ======= */}
       <DraggableWindow
         title="~/rnf/about.txt"
@@ -836,16 +891,14 @@ export default function Home() {
       {/* ======= desktop with files ======= */}
       <section className="desk-section">
         <div className="files files-left">
-          <AlbumIcon
-            label="crashes"
-            cover="/assets/crashes.jpg"
-            href="https://open.spotify.com/album/0MHLOTv4Q9nSeISVXYwZ3f"
-          />
-          <AlbumIcon
-            label="never you"
-            cover="/assets/never-you.jpg"
-            href="https://open.spotify.com/album/0TmwltIZwMYugJCCPjzhfY"
-          />
+          {ALBUMS.map((a) => (
+            <AlbumIcon
+              key={a.id}
+              label={a.title}
+              cover={a.cover}
+              onClick={() => setCurrentAlbum(a)}
+            />
+          ))}
           <div className="file-spacer" aria-hidden="true" />
           <MailIcon label={t.sections.mail} href="mailto:contato@realnoficcion.com" />
         </div>

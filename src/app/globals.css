@@ -615,6 +615,32 @@ a { color: inherit; text-decoration: none; }
   font-size: 10px;
 }
 
+/* ============ album (bandcamp) popup ============ */
+.album-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--fg);
+}
+.bandcamp-frame {
+  width: 100%;
+  height: 470px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  display: block;
+}
+.album-external {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: var(--mid);
+  padding: 2px 0;
+  transition: color 0.15s ease;
+}
+.album-external:hover { color: var(--pink-deep); }
+
 .video-pop-bare { margin: -20px; background: #000; }
 .video-frame-wrap {
   position: relative;
