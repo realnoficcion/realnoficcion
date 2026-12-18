@@ -315,14 +315,17 @@ interface VideoItem {
   name: string;
   type: "clip" | "live";
   year: string;
-  src: string;
   orientation: "portrait" | "landscape";
+  /** inline video file (e.g. cloudinary mp4/mov) — used when youtubeId is absent */
+  src?: string;
+  /** youtube video id — when set, player uses the youtube embed instead */
+  youtubeId?: string;
 }
 
 const VIDEOS: VideoItem[] = [
+  { id: "crashes", name: "crashes", type: "clip", year: "2024", orientation: "landscape", youtubeId: "Up40D6tpBsE" },
   { id: "goptun",  name: "goptun",  type: "clip", year: "2025", orientation: "portrait",  src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790831033/GOPTUN_web_tzdbkp.mp4" },
   { id: "pingo",   name: "pingo",   type: "clip", year: "2025", orientation: "portrait",  src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790829771/Pingo_reels_d3prfe.mov" },
-  { id: "crashes", name: "crashes", type: "clip", year: "2024", orientation: "landscape", src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790829764/CRASHES_VID_agmo6e.mov" },
   { id: "liar",    name: "liar",    type: "clip", year: "2024", orientation: "landscape", src: "https://res.cloudinary.com/dafuplasf/video/upload/v1790829764/LIAR_VID_jppebq.mov" },
 ];
 
@@ -744,9 +747,10 @@ export default function Home() {
         const portrait = currentVideo.orientation === "portrait";
         const winWidth = portrait ? 360 : 640;
         const wrapClass = portrait ? "video-frame-wrap portrait" : "video-frame-wrap";
+        const ext = currentVideo.youtubeId ? "yt" : "mp4";
         return (
           <DraggableWindow
-            title={`~/rnf/videos/${currentVideo.id}.mp4`}
+            title={`~/rnf/videos/${currentVideo.id}.${ext}`}
             open={true}
             onClose={closeVideoPlayer}
             initialX={Math.max(20, centerX - winWidth / 2)}
@@ -755,14 +759,25 @@ export default function Home() {
           >
             <div className="video-pop-bare">
               <div className={wrapClass}>
-                <video
-                  key={currentVideo.id}
-                  className="video-frame"
-                  src={currentVideo.src}
-                  controls
-                  autoPlay
-                  playsInline
-                />
+                {currentVideo.youtubeId ? (
+                  <iframe
+                    key={currentVideo.id}
+                    className="video-frame"
+                    src={`https://www.youtube.com/embed/${currentVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1`}
+                    title={currentVideo.name}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    key={currentVideo.id}
+                    className="video-frame"
+                    src={currentVideo.src}
+                    controls
+                    autoPlay
+                    playsInline
+                  />
+                )}
               </div>
             </div>
           </DraggableWindow>
